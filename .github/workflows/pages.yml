@@ -37,6 +37,18 @@ jobs:
           assert html, "no html"
           print(f"ok {len(html)} html files")
           PY
+      - name: Get the earlier version of the site (December 2026)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: github.event_name != 'pull_request'
+        with:
+          ref: earlier-site
+          path: earlier-site
+          persist-credentials: false
+
+      - name: Put it under earlier/
+        if: github.event_name != 'pull_request'
+        run: rm -rf earlier-site/.git && mv earlier-site site/earlier
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

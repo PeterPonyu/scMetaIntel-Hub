@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://peterponyu.github.io/">
-    <img src="https://peterponyu.github.io/assets/badges/scMetaIntel-Hub.svg" width="64" alt="ZF Lab · scMetaIntel-Hub">
+    <img src="https://peterponyu.github.io/assets/badges/scMetaIntel-Hub.svg" width="64" alt="scMetaIntel-Hub">
   </a>
 </div>
 
@@ -11,7 +11,7 @@
 
 `scMetaIntel-Hub` is a local-first software toolkit for GEO acquisition, metadata enrichment, ontology normalization, vector indexing, retrieval, and grounded answering.
 
-Public repository index: https://peterponyu.github.io/scMetaIntel-Hub/
+The page https://peterponyu.github.io/scMetaIntel-Hub/ has a small example of the search to try out, and shows how to install and run the software. It is plain HTML in `site/`.
 
 ## What is public in this repository
 
