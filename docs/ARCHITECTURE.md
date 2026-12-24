@@ -2,12 +2,10 @@
 
 ## Scope
 
-This repository is the public software surface for two integrated capabilities:
+This repository has two parts:
 
 - GEO acquisition and local dataset management
 - metadata intelligence for enrichment, normalization, retrieval, and grounded answering
-
-This document covers only the public runtime architecture.
 
 ## High-level flow
 
@@ -30,7 +28,7 @@ User Query
 
 ### `geodh/`
 
-Public acquisition utilities for:
+Acquisition utilities for:
 
 - GEO search
 - download and verification
@@ -40,7 +38,7 @@ Public acquisition utilities for:
 
 ### `scmetaintel/`
 
-Public metadata-intelligence utilities for:
+Metadata utilities for:
 
 - metadata enrichment
 - ontology normalization
@@ -48,7 +46,7 @@ Public metadata-intelligence utilities for:
 - retrieval and reranking
 - answer generation
 - interactive chat
-- evaluation helpers used by the public runtime surface
+- evaluation helpers
 
 ## Storage and local state
 

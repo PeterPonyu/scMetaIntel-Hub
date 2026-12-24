@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>scMetaIntel-Hub: find single-cell studies in GEO by asking</title>
+<title>scMetaIntel-Hub: search GEO single-cell studies with local language models</title>
 <script src="theme.js"></script>
-<meta name="description" content="Software for your own computer that reads single-cell study records from GEO and PubMed and finds the ones that fit a question.">
+<meta name="description" content="Python toolkit for GEO and PubMed records of single-cell studies: metadata extraction, ontology mapping, hybrid search and answers with accession numbers.">
 <link rel="canonical" href="https://peterponyu.github.io/scMetaIntel-Hub/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="scMetaIntel-Hub">
-<meta property="og:title" content="scMetaIntel-Hub: find single-cell studies in GEO by asking">
-<meta property="og:description" content="Software for your own computer that reads single-cell study records from GEO and PubMed and finds the ones that fit a question.">
+<meta property="og:title" content="scMetaIntel-Hub: search GEO single-cell studies with local language models">
+<meta property="og:description" content="Python toolkit for GEO and PubMed records of single-cell studies: metadata extraction, ontology mapping, hybrid search and answers with accession numbers.">
 <meta property="og:url" content="https://peterponyu.github.io/scMetaIntel-Hub/">
 <meta property="og:image" content="https://peterponyu.github.io/scMetaIntel-Hub/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A question whose words have colours, and wells for studies that light up in the colours of the words they share">
+<meta property="og:image:alt" content="Example search: words of the query in colour, and studies marked in the colours of the shared words">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
@@ -27,39 +27,39 @@
 <a class="f-skip" href="#main">Skip to the content</a>
 <header class="f-head"><div class="f-wrap">
 <a class="f-brand" href="./"><img src="mark.svg" alt="" width="30" height="30">scMetaIntel-Hub</a>
-<nav class="f-nav" aria-label="On this page"><a href="#parts" data-kind="data">How it works</a><a href="#run" data-kind="code"><span>Install<span class="wide"> and run</span></span></a><a href="#output" data-kind="data"><span><span class="wide">What comes out</span><span class="narrow">Output</span></span></a><a href="#related" data-kind="methods"><span>Related<span class="wide"> pages</span></span></a><a href="https://github.com/PeterPonyu/scMetaIntel-Hub">GitHub</a></nav>
+<nav class="f-nav" aria-label="On this page"><a href="#parts" data-kind="data">Method</a><a href="#run" data-kind="code"><span>Install<span class="wide">ation</span></span></a><a href="#output" data-kind="data">Output</a><a href="#related" data-kind="methods"><span>Related<span class="wide"> pages</span></span></a><a href="https://github.com/PeterPonyu/scMetaIntel-Hub">GitHub</a></nav>
 <button class="f-theme" data-theme-toggle aria-label="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </div></header>
 <main id="main">
 <div class="f-wrap top" data-kind="data">
-<div class="f-head-block"><h1>scMetaIntel-Hub: ask for a study<br> in plain words</h1>
-<p class="f-lead">scMetaIntel-Hub is software for your own computer. It reads the records of single-cell studies from GEO and PubMed, brings them into one form, finds the ones that fit a question and answers with their accession numbers. Try the first step of its search here.</p></div>
-<div class="go"><p>Version 0.1.0, Python 3.10 or newer, MIT licence</p><div class="f-row"><a class="f-btn" href="#run">Install and run</a><a class="f-btn is-quiet" href="https://github.com/PeterPonyu/scMetaIntel-Hub">Code on GitHub</a></div></div>
+<div class="f-head-block"><h1><span class="keep">scMetaIntel-Hub:</span> search GEO<br> single-cell studies</h1>
+<p class="f-lead">scMetaIntel-Hub collects GEO and PubMed records of single-cell studies, converts them to a common format and searches them with natural-language queries. The language models run locally through Ollama.</p></div>
+<div class="go"><p>Version 0.1.0, Python 3.10 or newer, MIT licence</p><div class="f-row"><a class="f-btn" href="#run">Installation</a><a class="f-btn is-quiet" href="https://github.com/PeterPonyu/scMetaIntel-Hub">Code on GitHub</a></div></div>
 <figure class="f-stage" id="drawing">
-<form class="ask" role="search"><div><label for="ask">Which studies are you looking for?</label>
+<form class="ask" role="search"><div><label for="ask">Query</label>
 <div class="f-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="ask" type="search" value="human lung fibrosis scRNA-seq" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"></div></div>
-<div class="tries"><p>Type a question, or take one of these:</p><div class="f-row"><button type="button" class="f-btn is-quiet" data-try="human lung fibrosis scRNA-seq" data-miss="GSE128033" data-why="GSE128033 is on pulmonary fibrosis in humans, yet it shares only the word &lt;q&gt;fibrosis&lt;/q&gt;."><span>Lung<span class="wide"> fibrosis</span></span></button><button type="button" class="f-btn is-quiet" data-try="breast cancer scRNA-seq" data-miss="GSE155109" data-why="GSE155109 is on the healthy and the malignant breast, yet it shares only the word &lt;q&gt;breast&lt;/q&gt;."><span>Breast<span class="wide"> cancer</span></span></button><button type="button" class="f-btn is-quiet" data-try="human retina scATAC-seq" data-miss="GSE166174" data-why="GSE166174 is on retinoblastoma, a tumour of the retina, yet it shares only the word &lt;q&gt;human&lt;/q&gt;."><span>Retina<span class="wide">, ATAC</span></span></button><button type="button" class="f-btn is-quiet" data-try="kidney cancer scRNA-seq" data-miss="GSE181061" data-why="GSE181061 is on renal cell carcinoma, a cancer of the kidney, yet it shares no word at all."><span>Kidney<span class="wide"> cancer</span></span></button></div></div></form>
-<div class="read"><ul class="words" aria-label="Words of the question and the number of titles with each"></ul><ul class="reads" aria-label="Organism and assay read from the question"></ul></div>
+<div class="tries"><p>Examples:</p><div class="f-row"><button type="button" class="f-btn is-quiet" data-try="human lung fibrosis scRNA-seq" data-miss="GSE128033" data-why="GSE128033 (pulmonary fibrosis, human) shares only the word &lt;q&gt;fibrosis&lt;/q&gt;."><span>Lung<span class="wide"> fibrosis</span></span></button><button type="button" class="f-btn is-quiet" data-try="breast cancer scRNA-seq" data-miss="GSE155109" data-why="GSE155109 (healthy and malignant breast) shares only the word &lt;q&gt;breast&lt;/q&gt;."><span>Breast<span class="wide"> cancer</span></span></button><button type="button" class="f-btn is-quiet" data-try="human retina scATAC-seq" data-miss="GSE166174" data-why="GSE166174 (retinoblastoma) shares only the word &lt;q&gt;human&lt;/q&gt;."><span>Retina<span class="wide">, ATAC</span></span></button><button type="button" class="f-btn is-quiet" data-try="kidney cancer scRNA-seq" data-miss="GSE181061" data-why="GSE181061 (renal cell carcinoma) shares no word with the query."><span>Kidney<span class="wide"> cancer</span></span></button></div></div></form>
+<div class="read"><ul class="words" aria-label="Words of the query and number of titles with each word"></ul><ul class="reads" aria-label="Organism and assay in the query"></ul></div>
 <div class="found">
-<div><div class="field" role="img" aria-label="214 public studies, one well each: round for RNA, square for ATAC. The more words a title shares with the question, the larger its well; the colours are those of the words."></div>
+<div><div class="field" role="img" aria-label="214 public studies, one symbol each: round for RNA, square for ATAC. Size: number of shared words. Colour: shared word."></div>
 <p class="tip"></p><p class="miss"></p></div>
 <div><p class="sum" aria-live="polite"></p><ol class="hits"></ol><div class="f-row"><button type="button" class="f-btn is-quiet" data-more hidden>Show 10 more</button></div></div>
 </div>
-<figcaption>A working example with real records: the titles of 214 public studies in GEO, one well each, round for RNA and square for ATAC. Your browser counts the shared words. The software does the same with the whole record, and then goes on as described below.</figcaption>
-<noscript><p>The example needs JavaScript. The commands below do not.</p></noscript>
+<figcaption>Keyword search in the titles of 214 public GEO studies. Circle: RNA; square: ATAC. The software searches the complete records and adds the semantic search described below.</figcaption>
+<noscript><p>The example search requires JavaScript.</p></noscript>
 </figure>
 </div>
 
 <section class="f-section" id="parts" data-kind="data"><div class="f-wrap">
-<h2>From a record to an answer</h2>
-<dl class="parts"><div><dt>Read the records <code>enrich</code></dt><dd>For every accession number, the GEO record and the PubMed entry become one JSON file: title, summary, design, organism, and the tissue, disease, cell type and treatment of the samples.</dd></div>
-<div><dt>Give things one name <code>ontology</code></dt><dd>Tissues, diseases and cell types are mapped to terms of UBERON, MONDO and the Cell Ontology: by the exact name if there is one, otherwise by the closest meaning.</dd></div>
-<div><dt>Search twice <code>retrieve</code></dt><dd>One search counts shared words, the other compares the meaning of question and record as vectors, within the organism you ask for. A study gets 1/(60 + its place) from each of the two lists. A second model rereads the best studies and keeps ten.</dd></div>
-<div><dt>Answer with sources <code>chat</code></dt><dd>A language model on your own computer writes an answer from these studies and gives the accession number for every statement, so that you can look it up in GEO.</dd></div></dl>
+<h2>Method</h2>
+<dl class="parts"><div><dt>Records <code>enrich</code></dt><dd>For each accession number, the GEO record and the PubMed entry are combined in one JSON file with title, summary, design, organism, and the tissue, disease, cell type and treatment of the samples.</dd></div>
+<div><dt>Ontology mapping <code>ontology</code></dt><dd>Tissues, diseases and cell types are mapped to terms of UBERON, MONDO and the Cell Ontology by exact name or, without an exact match, by vector similarity.</dd></div>
+<div><dt>Hybrid search <code>retrieve</code></dt><dd>A keyword search and a vector search are combined by reciprocal rank fusion, 1/(60 + rank), within the organism of the query. A reranking model selects the ten best studies.</dd></div>
+<div><dt>Answers with citations <code>chat</code></dt><dd>A local language model writes an answer from these studies and cites their accession numbers.</dd></div></dl>
 </div></section>
 
 <section class="f-section" id="run" data-kind="code"><div class="f-wrap">
-<h2>Install and run</h2><p class="intro">You need Python 3.10 or newer and <a class="f-link" href="https://ollama.com/">Ollama</a>, which runs the language models on your computer. Keep it running: every step below asks it at <code>http://localhost:11434</code>, and without it the first command stops with a connection error. The software uses a CUDA graphics card; without one, set <code>SCMETA_DEVICE=cpu</code> in the file <code>.env</code>.</p>
+<h2>Installation and use</h2><p class="intro">Requirements: Python 3.10 or newer and a running <a class="f-link" href="https://ollama.com/">Ollama</a> server at <code>http://localhost:11434</code>. The default device is a CUDA GPU; <code>SCMETA_DEVICE=cpu</code> in the file <code>.env</code> selects the CPU.</p>
 <div class="codes">
 <div class="code"><div class="code-head"><h3>Install</h3></div>
 <pre class="f-code">git clone https://github.com/PeterPonyu/scMetaIntel-Hub.git
@@ -67,27 +67,27 @@ cd scMetaIntel-Hub
 python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps
 cp .env.example .env</pre></div>
-<div class="code"><div class="code-head"><h3>Start Ollama and pull the models</h3></div>
+<div class="code"><div class="code-head"><h3>Language models</h3></div>
 <pre class="f-code"><span class="c"># in a second terminal</span>
 ollama serve
 
 <span class="c"># pull the models</span>
 bash scripts/ollama_parallel_pull.sh
 python scripts/model_download_plan.py</pre></div>
-<div class="code"><div class="code-head"><h3>Build your own index</h3></div>
-<pre class="f-code"><span class="c"># read two studies</span>
+<div class="code"><div class="code-head"><h3>Index</h3></div>
+<pre class="f-code"><span class="c"># records of two studies</span>
 python -m scmetaintel enrich \
   --gse-list GSE185224 GSE175975
-<span class="c"># terms of the ontologies</span>
+<span class="c"># ontology terms</span>
 python -m scmetaintel ontology --build-index
 <span class="c"># one vector per study</span>
 python -m scmetaintel embed --input enriched_metadata</pre></div>
-<div class="code"><div class="code-head"><h3>Ask</h3></div>
+<div class="code"><div class="code-head"><h3>Search and chat</h3></div>
 <pre class="f-code">python -m scmetaintel retrieve \
   --query "human lung fibrosis scRNA-seq"
 python -m scmetaintel chat
 
-<span class="c"># or ask GEO itself</span>
+<span class="c"># search in GEO</span>
 python -m scmetaintel geo search \
   --query "lung cancer scRNA-seq" \
   --organism human --max-results 10</pre></div>
@@ -95,26 +95,26 @@ python -m scmetaintel geo search \
 </div></section>
 
 <section class="f-section" id="output" data-kind="data"><div class="f-wrap">
-<h2>What comes out</h2><p class="intro">Everything is written to folders inside the repository and stays there.</p>
-<div class="f-tablebox"><table class="f-table is-stack"><thead><tr><th scope="col">File or command</th><th scope="col">Shape</th><th scope="col">What it holds</th></tr></thead><tbody>
-<tr><td class="is-call"><code>enriched_metadata/GSE….json</code></td><td class="is-shape">one file per study</td><td class="is-main">The record in one form: what GEO and PubMed say, the samples, and a summary of tissues, diseases, cell types, treatments and donors.</td></tr>
-<tr><td class="is-call"><code>ontologies/</code></td><td class="is-shape">one cache</td><td class="is-main">The terms of the three ontologies with their vectors.</td></tr>
-<tr><td class="is-call"><code>qdrant_data/</code></td><td class="is-shape">one vector per study</td><td class="is-main">The index for the search by meaning.</td></tr>
-<tr><td class="is-call"><code>scmetaintel retrieve</code></td><td class="is-shape">up to 10 studies</td><td class="is-main">What was read from the question, then for each study its accession number, title, two scores, organism, tissues and diseases.</td></tr>
-<tr><td class="is-call"><code>scmetaintel chat</code></td><td class="is-shape">a table and a text</td><td class="is-main">The studies found, and an answer that cites them. <code>/detail GSE185224</code> shows one record in full.</td></tr>
-<tr><td class="is-call"><code>scmetaintel geo search</code></td><td class="is-shape">one JSON file</td><td class="is-main">Studies found in GEO, with samples, date, the format of the data and the address of the files.</td></tr>
+<h2>Output</h2><p class="intro">Results are written to folders in the repository.</p>
+<div class="f-tablebox"><table class="f-table is-stack"><thead><tr><th scope="col">File or command</th><th scope="col">Shape</th><th scope="col">Content</th></tr></thead><tbody>
+<tr><td class="is-call"><code>enriched_metadata/GSE….json</code></td><td class="is-shape">one file per study</td><td class="is-main">GEO and PubMed fields, samples, and a summary of tissues, diseases, cell types, treatments and donors.</td></tr>
+<tr><td class="is-call"><code>ontologies/</code></td><td class="is-shape">one cache</td><td class="is-main">Terms of the three ontologies with their vectors.</td></tr>
+<tr><td class="is-call"><code>qdrant_data/</code></td><td class="is-shape">one vector per study</td><td class="is-main">Index of the vector search.</td></tr>
+<tr><td class="is-call"><code>scmetaintel retrieve</code></td><td class="is-shape">up to 10 studies</td><td class="is-main">Parsed query, and for each study the accession number, title, two scores, organism, tissues and diseases.</td></tr>
+<tr><td class="is-call"><code>scmetaintel chat</code></td><td class="is-shape">a table and a text</td><td class="is-main">Studies found and an answer with citations. <code>/detail GSE185224</code> shows a complete record.</td></tr>
+<tr><td class="is-call"><code>scmetaintel geo search</code></td><td class="is-shape">one JSON file</td><td class="is-main">Studies found in GEO, with samples, date, data format and file addresses.</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="f-section" id="about"><div class="f-wrap f-two is-even">
-<div id="related"><h2>Where it belongs</h2><p class="intro">scMetaIntel-Hub finds studies. The pages by the same author below show what can be done with them.</p>
-<ul class="related"><li data-kind="data"><a class="f-link" href="/scportal/datasets/">Data sets</a><span>Public single-cell studies with their GEO numbers, by tissue, assay and organism.</span></li>
-<li data-kind="data"><a class="f-link" href="/resources/">All records</a><span>Search every data set, metric and method on these sites.</span></li>
-<li data-kind="simulated"><a class="f-link" href="/iAODE/">Simulated trajectories</a><span>How six scores of a latent space react when the continuity of the data is known.</span></li>
-<li data-kind="choice"><a class="f-link" href="/scportal/autoselect/">Choose a method</a><span>What to weigh when you choose, shown with made-up scores.</span></li>
-<li data-kind="code"><a class="f-link" href="/#soft">All packages</a><span>The published methods, each with its paper and its code.</span></li></ul></div>
-<div><h2>Requirements, licence, code</h2>
-<dl class="f-facts"><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>Python</dt><dd>3.10 or newer</dd></div><div><dt>Language models</dt><dd>Through Ollama, on your computer</dd></div><div><dt>Graphics card</dt><dd>CUDA by default, processor possible</dd></div><div><dt>Licence</dt><dd><a href="https://github.com/PeterPonyu/scMetaIntel-Hub/blob/main/LICENSE">MIT</a></dd></div><div><dt>Code</dt><dd><a href="https://github.com/PeterPonyu/scMetaIntel-Hub">PeterPonyu/<wbr>scMetaIntel-Hub</a></dd></div><div><dt>Questions</dt><dd><a href="https://github.com/PeterPonyu/scMetaIntel-Hub/issues">Issues on GitHub</a></dd></div><div><dt>How to cite</dt><dd>No article yet; please cite <a href="https://github.com/PeterPonyu/scMetaIntel-Hub">the repository</a></dd></div></dl></div>
+<div id="related"><h2>Related pages</h2>
+<ul class="related"><li data-kind="data"><a class="f-link" href="/scportal/datasets/">Data sets</a><span>Public single-cell data sets with GEO accessions.</span></li>
+<li data-kind="data"><a class="f-link" href="/resources/">All records</a><span>Search across data sets, metrics and methods.</span></li>
+<li data-kind="simulated"><a class="f-link" href="/iAODE/">Simulated trajectories</a><span>Six latent space scores on trajectories with known continuity.</span></li>
+<li data-kind="choice"><a class="f-link" href="/scportal/autoselect/">AutoSelect</a><span>Ranking of methods by weighted criteria.</span></li>
+<li data-kind="code"><a class="f-link" href="/#soft">All packages</a><span>Published methods with articles and code.</span></li></ul></div>
+<div><h2>Requirements and citation</h2>
+<dl class="f-facts"><div><dt>Version</dt><dd>0.1.0</dd></div><div><dt>Python</dt><dd>3.10 or newer</dd></div><div><dt>Language models</dt><dd>Local, through Ollama</dd></div><div><dt>Hardware</dt><dd>CUDA GPU (default) or CPU</dd></div><div><dt>Licence</dt><dd><a href="https://github.com/PeterPonyu/scMetaIntel-Hub/blob/main/LICENSE">MIT</a></dd></div><div><dt>Code</dt><dd><a href="https://github.com/PeterPonyu/scMetaIntel-Hub">PeterPonyu/<wbr>scMetaIntel-Hub</a></dd></div><div><dt>Questions</dt><dd><a href="https://github.com/PeterPonyu/scMetaIntel-Hub/issues">Issues on GitHub</a></dd></div><div><dt>Citation</dt><dd>Please cite <a href="https://github.com/PeterPonyu/scMetaIntel-Hub">the repository</a></dd></div></dl></div>
 </div></section>
 </main>
 <footer class="f-foot"><div class="f-wrap"><a href="https://peterponyu.github.io/">Zeyu Fu</a><a href="https://github.com/PeterPonyu/scMetaIntel-Hub">Code on GitHub</a><a href="https://github.com/PeterPonyu/scMetaIntel-Hub/blob/main/LICENSE">MIT licence</a><a href="/scMetaIntel-Hub/earlier/">Earlier version of this site</a></div></footer>

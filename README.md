@@ -9,19 +9,17 @@
 [![Repo health](https://github.com/PeterPonyu/scMetaIntel-Hub/actions/workflows/repo-health.yml/badge.svg)](https://github.com/PeterPonyu/scMetaIntel-Hub/actions/workflows/repo-health.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-`scMetaIntel-Hub` is a local-first software toolkit for GEO acquisition, metadata enrichment, ontology normalization, vector indexing, retrieval, and grounded answering.
+`scMetaIntel-Hub` is a Python toolkit for single-cell studies in GEO: data acquisition, metadata enrichment, ontology normalization, vector indexing, retrieval, and answers with citations. The language models run locally through Ollama.
 
-The page https://peterponyu.github.io/scMetaIntel-Hub/ has a small example of the search to try out, and shows how to install and run the software. It is plain HTML in `site/`.
+Project page with an example search: <https://peterponyu.github.io/scMetaIntel-Hub/>
 
-## What is public in this repository
+## Contents
 
 - `geodh/`: GEO search, download, verification, conversion, and manifest tooling
 - `scmetaintel/`: enrichment, ontology, embedding, retrieval, answer generation, and chat
-- `benchmarks/05_bench_public.py`: optional public-dataset evaluation harness
+- `benchmarks/05_bench_public.py`: evaluation on public data sets
 - `benchmarks/public_datasets/`: public benchmark dataset adapters
-- `configs/`, `docs/`, `tests/`: public software configuration, architecture notes, and repo health checks
-
-Only public runtime assets are kept in this repository.
+- `configs/`, `docs/`, `tests/`: configuration, architecture notes, and tests
 
 ## Project layout
 
@@ -29,11 +27,11 @@ Only public runtime assets are kept in this repository.
 scMetaIntel-Hub/
 ├── scmetaintel/          # metadata intelligence package
 ├── geodh/                # GEO acquisition package
-├── benchmarks/           # public evaluation harnesses and public datasets
-├── scripts/              # public utility scripts
+├── benchmarks/           # evaluation on public data sets
+├── scripts/              # utility scripts
 ├── configs/              # shared YAML configuration
-├── docs/                 # public architecture notes
-├── tests/                # repository and public-surface tests
+├── docs/                 # architecture notes
+├── tests/                # tests
 ├── data/                 # local downloads and outputs (created on demand)
 ├── enriched_metadata/    # generated study JSONs (created on demand)
 ├── ontologies/           # local ontology cache (created on demand)
@@ -48,8 +46,7 @@ scMetaIntel-Hub/
 - **Ollama server.** The `enrich`, `embed`, `retrieve`, and `chat` steps call a
   local LLM through Ollama, which defaults to `http://localhost:11434`. Install
   Ollama and keep it running (`ollama serve`) before invoking those commands,
-  then pull the models you intend to use (see step 3). Without a running Ollama
-  server the first command fails with a bare connection error.
+  then pull the models you intend to use (see step 3).
 - **Compute device.** The default device is CUDA (`SCMETA_DEVICE=cuda`). If you
   do not have a CUDA-capable GPU, override it to CPU, for example
   `export SCMETA_DEVICE=cpu` or set `SCMETA_DEVICE=cpu` in your `.env` file.
@@ -112,15 +109,13 @@ python -m scmetaintel chat
 python -m scmetaintel geo search --query "lung cancer scRNA-seq" --organism human --max-results 10
 ```
 
-## Public benchmark harness
+## Benchmark
 
-This repo keeps one public evaluation lane for generally available datasets:
+Evaluation on public data sets (optional):
 
 ```bash
 python benchmarks/05_bench_public.py --max-samples 50
 ```
-
-The public harness is optional and is not required to use the runtime packages.
 
 ## Contributing and local validation
 

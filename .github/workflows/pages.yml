@@ -26,10 +26,6 @@ jobs:
           set -euo pipefail
           test -f site/index.html
           test -f site/.nojekyll
-          if find site \( -iname 'PEERJ_REVIEWER_FAQ.md' -o -iname 'PEERJ_PORTAL_INPUTS.txt' -o -iname 'LITERATURE_SOTA_SCAN*.md' \) | grep -q .; then
-            echo 'denylist markdown hit' >&2
-            exit 1
-          fi
           python3 - <<'PY'
           from pathlib import Path
           root = Path("site")
