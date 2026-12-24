@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Calibration study for the ontology abstention margin (issue #18).
+"""Choice of ONTOLOGY_ABSTAIN_MARGIN (issue #18).
 
-Empirically grounds `ONTOLOGY_ABSTAIN_MARGIN`: using the repo's real Cell
-Ontology (ontologies/cl.obo), it shows that the previous policy (cos>=0.65,
-no margin) confidently maps out-of-ontology terms ("doublets", "cluster 7",
-"low quality cells", ...) to a wrong CL id 100% of the time, and that a small
-top1-top2 abstention margin drops that to 0% while retaining accuracy on real
-cell types whose CL ids are externally known.
+Matches ten cell types with known CL ids and eight labels without a term
+("doublets", "cluster 7", "low quality cells", ...) against the Cell Ontology
+(ontologies/cl.obo), for several similarity thresholds and margins.
 
 Run:  python studies/ontology_abstention.py
 Requires: sentence-transformers + a downloadable encoder (default BAAI/bge-small-en-v1.5).
@@ -26,14 +23,14 @@ from sentence_transformers import SentenceTransformer  # noqa: E402
 OBO = Path(__file__).resolve().parent.parent / "ontologies" / "cl.obo"
 ENCODER = os.environ.get("ONTO_STUDY_ENCODER", "BAAI/bge-small-en-v1.5")
 
-# Real cell types with externally-verifiable CL ids (check on OLS / EBI).
+# Cell types and their CL ids (see OLS, EBI).
 POSITIVES = {
     "hepatocyte": "CL:0000182", "natural killer cell": "CL:0000623",
     "macrophage": "CL:0000235", "B cell": "CL:0000236", "fibroblast": "CL:0000057",
     "neuron": "CL:0000540", "endothelial cell": "CL:0000115", "plasma cell": "CL:0000786",
     "regulatory T cell": "CL:0000815", "CD8-positive, alpha-beta T cell": "CL:0000625",
 }
-# Out-of-ontology terms that should abstain (no valid cell-type mapping).
+# Labels without a cell-type term; no id should be returned.
 NEGATIVES = ["doublets", "low quality cells", "unknown", "cluster 7",
              "ambient RNA", "debris", "unassigned", "mitochondrial-high cells"]
 
@@ -101,7 +98,7 @@ def main():
     for thr, marg in [(0.65, 0.00), (0.65, 0.03), (0.65, 0.05), (0.70, 0.05)]:
         pa = np.mean([1.0 if (s >= thr and mg >= marg and i == g) else 0.0 for _, (i, s, mg), g in pos])
         fm = np.mean([1.0 if (s >= thr and mg >= marg) else 0.0 for _, (_id, s, mg) in neg])
-        tag = "  <- current" if (thr, marg) == (0.65, 0.0) else ""
+        tag = "  <- before" if (thr, marg) == (0.65, 0.0) else ""
         print(f"cos>={thr:.2f}, margin>={marg:.2f}{tag:13s} {pa:12.2f} {fm:18.2f}")
 
 

@@ -1,10 +1,4 @@
-"""Unit tests for the real BM25 sparse scorer (issue #17).
-
-The previous "sparse" scorer was unweighted token-frequency overlap (no IDF, no
-length normalization) and ranked ~10x worse than BM25 on a real qrels benchmark
-(studies/bm25_retrieval.py). These tests pin the two properties that distinguish
-real BM25 from the old overlap: relevance ranking and IDF weighting.
-"""
+"""Unit tests for the BM25 scorer: ranking by relevance and IDF weighting (issue #17)."""
 from __future__ import annotations
 
 import numpy as np
@@ -24,9 +18,7 @@ def test_ranks_relevant_document_first():
 
 
 def test_idf_beats_raw_overlap():
-    # The old token-overlap scorer would prefer doc 0 (four matches of the common
-    # word "the"). Real BM25 down-weights "the" via IDF and prefers doc 1, which
-    # matches the rare, discriminative term.
+    # Doc 0 matches the common word "the" four times, doc 1 the rare term once.
     docs = ["the the the the generic cell", "the distinctive_marker_xyz"]
     bm25 = build_bm25(docs)
     scores = bm25.get_scores(_bm25_tokenize("the distinctive_marker_xyz"))

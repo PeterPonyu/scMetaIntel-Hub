@@ -195,19 +195,14 @@ def build_mcq_prompt(item: dict, choices_field: str = "choices",
 
 
 # ---------------------------------------------------------------------------
-# Constraint verifiers (IFEval / JSON-schema / function-call)
+# Constraint checks (IFEval, JSON schema, function calls)
 #
-# These replace the previous "default pass" behaviour, which credited a model
-# for constraints that were never actually checked and thus inflated scores.
-# The rule here is: only score what we can verify. A constraint we cannot check
-# is *excluded* (it does not count as a pass), so the reported number reflects
-# verified compliance, not optimistic defaults.
+# Only constraints with a check are scored; the others are left out of the
+# sample count.
 # ---------------------------------------------------------------------------
 
 def _ifeval_check(inst: str, kw: dict, text: str):
-    """Verify a single IFEval instruction. Returns True/False when the
-    constraint is checkable, or None when it is not implemented / missing the
-    kwargs needed to verify it (so the caller can exclude it)."""
+    """Check one IFEval instruction: True or False, or None without a check or its kwargs."""
     if "punctuation:no_comma" in inst:
         return "," not in text
     if "change_case:english_capital" in inst:
@@ -265,13 +260,11 @@ def _ifeval_check(inst: str, kw: dict, text: str):
         return marker.lower() in text.lower()
     if "detectable_format:json_format" in inst:
         return extract_json(text) is not None
-    # Not implemented / not verifiable -> exclude (do NOT default to pass).
     return None
 
 
 def ifeval_verdicts(instruction_ids: list, kwargs_list: list, response: str) -> list:
-    """Pass/fail booleans for only the IFEval constraints we can actually
-    verify. Constraints we cannot check are omitted entirely."""
+    """Results of the IFEval constraints that have a check; the others are omitted."""
     verdicts = []
     for i, inst in enumerate(instruction_ids):
         kw = kwargs_list[i] if i < len(kwargs_list) and isinstance(kwargs_list[i], dict) else {}
@@ -282,7 +275,7 @@ def ifeval_verdicts(instruction_ids: list, kwargs_list: list, response: str) -> 
 
 
 def json_schema_pass(parsed, schema) -> bool | None:
-    """Verify JSON and its schema, or return None when schema checking is unavailable."""
+    """Check JSON against its schema; None if the schema cannot be checked."""
     if parsed is None:
         return False
     if schema is None:
@@ -304,7 +297,7 @@ def json_schema_pass(parsed, schema) -> bool | None:
     except jsonschema.ValidationError:
         return False
     except jsonschema.SchemaError:
-        return None  # malformed dataset schemas cannot establish correctness
+        return None  # malformed schema in the dataset
 
 
 def _extract_call_names(text: str) -> set:
@@ -317,9 +310,7 @@ def _extract_call_names(text: str) -> set:
 
 
 def function_call_correct(raw: str, gold_func: str):
-    """True/False when a ground-truth function name is known; None when the
-    dataset carries no gold call to compare against (unverifiable -> excluded,
-    rather than crediting any 'word(...)' substring as a correct call)."""
+    """Whether the expected function is called; None if the dataset names none."""
     if not gold_func:
         return None
     return gold_func.strip().lower() in _extract_call_names(raw)
@@ -466,8 +457,6 @@ def eval_dataset(dataset_path: str, data: list, model_key: str,
                 prompt = item.get("prompt", "")
                 raw = llm_call(prompt, model_key=model_key, temperature=0.0,
                                max_tokens=1024, timeout=120)
-                # Verify only the constraints we can actually check; unverifiable
-                # ones are excluded rather than counted as automatic passes.
                 instructions = item.get("instruction_id_list", [])
                 kwargs_list = item.get("kwargs", [])
                 verdicts = ifeval_verdicts(instructions, kwargs_list, raw)
@@ -476,7 +465,6 @@ def eval_dataset(dataset_path: str, data: list, model_key: str,
                     scores.append(sum(verdicts) / len(verdicts))
                     if all(verdicts):
                         correct += 1
-                # else: no verifiable constraint in this item -> skip it
 
             elif evaluator == "json_schema":
                 prompt_msgs = item.get("prompt", [])
@@ -514,10 +502,7 @@ def eval_dataset(dataset_path: str, data: list, model_key: str,
                 raw = llm_call(prompt, model_key=model_key, system=system[:1000],
                                temperature=0.0, max_tokens=max_tok,
                                timeout=60)
-                # Score correctness only against a known gold function name.
-                # Datasets without a gold call (glaive/toolace here) are
-                # unverifiable for correctness and are skipped rather than
-                # credited for producing any 'word(...)' pattern.
+                # Samples without an expected function (glaive, toolace) are skipped.
                 verdict = function_call_correct(raw, gold_func)
                 if verdict is None:
                     continue

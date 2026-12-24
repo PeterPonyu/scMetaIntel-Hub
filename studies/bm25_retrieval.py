@@ -1,16 +1,11 @@
-# ruff: noqa  (standalone research/repro script)
-"""BM25 vs token-overlap retrieval eval (scMetaIntel-Hub issue #17).
+# ruff: noqa  (standalone script)
+"""Three scorers for text search, compared on BEIR/SciFact (issue #17).
 
 Run:  python studies/bm25_retrieval.py
 
-
-Does scMeta's 'BM25' label match its scorer? Retrieval eval on real qrels.
-
-Compares three scorers on BEIR/SciFact (real biomedical IR with human qrels):
-  (1) token-overlap  -- a faithful reproduction of scMeta retrieve.py's sparse scorer
-                        (sum of query-term frequencies in the doc; no IDF/length norm)
-  (2) BM25Okapi      -- a real BM25 (rank_bm25)
-  (3) dense          -- a sentence-transformer bi-encoder, for context
+  (1) token-overlap  -- sum of query-term frequencies in the document
+  (2) BM25Okapi      -- rank_bm25, used by scmetaintel/retrieve.py
+  (3) dense          -- a sentence-transformer bi-encoder
 Metric: Recall@k, nDCG@10, MRR averaged over queries; paired bootstrap test
 between token-overlap and BM25.
 """
@@ -39,7 +34,7 @@ def tok(s): return re.findall(r"[a-z0-9]+", s.lower())
 
 # (2) BM25
 bm25=BM25Okapi([tok(t) for t in doctext])
-# (1) token-overlap, exactly as scmetaintel/retrieve.py: Counter(text.split()) overlap of query tokens
+# (1) token-overlap: Counter(text.split()), summed over the query tokens
 from collections import Counter
 doc_counters=[Counter(t.lower().split()) for t in doctext]
 def overlap_scores(q):

@@ -33,13 +33,8 @@ logger = logging.getLogger(__name__)
 
 
 def _accept_embedding_match(top1: float, top2: float, threshold: float, margin: float) -> bool:
-    """Decide whether an embedding match is confident enough to accept.
-
-    Requires both an absolute-similarity floor (``top1 >= threshold``) and a
-    top1-top2 separation (``top1 - top2 >= margin``). The margin is what makes
-    out-of-ontology terms abstain: they tie across many equally-poor matches, so
-    their top1-top2 gap is tiny even when the absolute score clears the floor.
-    """
+    """Accept an embedding match if the best similarity reaches ``threshold`` and
+    leads the second best by at least ``margin``."""
     return top1 >= threshold and (top1 - top2) >= margin - 1e-9
 
 
@@ -277,11 +272,7 @@ class OntologyNormalizer:
             for onto_name in ontology_names:
                 if onto_name not in self.indices:
                     continue
-                # Fetch the top 2 candidates (no threshold filter) so we can apply
-                # both an absolute-similarity floor and a top1-top2 abstention
-                # margin. A near-tie means the term is not confidently any single
-                # ontology concept (typically out-of-ontology junk), so we abstain
-                # instead of returning a confident wrong ID. See issue #18.
+                # The two best candidates: a match needs a similar term and a clear lead.
                 matches = self.indices[onto_name].embedding_match(text_emb, top_k=2, threshold=0.0)
                 if not matches:
                     continue
@@ -297,12 +288,7 @@ class OntologyNormalizer:
         return result
 
     def is_valid_id(self, ontology_id: str) -> bool:
-        """True iff ``ontology_id`` exists in any loaded ontology.
-
-        Cheap, assumption-free guard against fabricated/stale identifiers (e.g.
-        an LLM-emitted ``CL:9999999`` or a UBERON id passed where a CL id is
-        expected): the id either resolves to a real term or it does not.
-        """
+        """True if ``ontology_id`` is a term of one of the loaded ontologies."""
         return any(ontology_id in idx.terms for idx in self.indices.values())
 
     def normalize_study(self, study: EnrichedStudy) -> dict[str, list[OntologyMapping]]:

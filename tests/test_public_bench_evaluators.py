@@ -1,11 +1,6 @@
-"""Unit tests for the public-benchmark constraint verifiers.
+"""Unit tests for the constraint checks of ``benchmarks/05_bench_public.py`` (issue #20).
 
-These guard the fix for the degenerate evaluators in
-``benchmarks/05_bench_public.py`` (issue #20), where IFEval/JSON/function-call
-checks credited models for constraints that were never actually verified.
-
-The module has a numeric filename and runtime-only imports, so it is loaded by
-path; only the pure verifier helpers are exercised (no LLM/Ollama calls).
+The file name starts with a number, so the module is loaded by path. No model is called.
 """
 
 from __future__ import annotations
@@ -36,8 +31,6 @@ class IfevalVerifierTests(unittest.TestCase):
         cls.m = _load_bench_module()
 
     def test_unverifiable_constraint_is_excluded_not_passed(self):
-        # The whole point of the fix: an instruction we cannot check must be
-        # omitted, not counted as an automatic pass.
         verdicts = self.m.ifeval_verdicts(["detectable_format:made_up_thing"], [{}], "anything")
         self.assertEqual(verdicts, [])
 
@@ -52,7 +45,6 @@ class IfevalVerifierTests(unittest.TestCase):
         self.assertEqual(self.m.ifeval_verdicts(ids, [{"relation": "less than", "num_words": 3}], "one two"), [True])
 
     def test_number_words_without_kwargs_is_excluded(self):
-        # Previously this defaulted to "pass"; now it is excluded when params are missing.
         self.assertEqual(self.m.ifeval_verdicts(["length_constraints:number_words"], [{}], "one two three"), [])
 
     def test_keywords_existence_and_forbidden(self):
@@ -62,7 +54,7 @@ class IfevalVerifierTests(unittest.TestCase):
 
     def test_mixed_constraints_only_count_verifiable(self):
         ids = ["punctuation:no_comma", "detectable_format:made_up_thing"]
-        # Only the no_comma constraint is verifiable -> single verdict.
+        # Only no_comma has a check.
         self.assertEqual(self.m.ifeval_verdicts(ids, [{}, {}], "no commas"), [True])
 
 
@@ -120,8 +112,6 @@ class FunctionCallVerifierTests(unittest.TestCase):
         cls.m = _load_bench_module()
 
     def test_no_gold_is_unverifiable(self):
-        # Without a ground-truth function name, correctness can't be scored ->
-        # None (caller excludes it) rather than crediting any 'word(...)'.
         self.assertIsNone(self.m.function_call_correct("foo(bar)", ""))
 
     def test_gold_match_json_and_call(self):

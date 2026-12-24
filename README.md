@@ -124,8 +124,8 @@ Before opening a pull request, run the lightweight repository checks:
 The repository health workflow lives at `.github/workflows/repo-health.yml`.
 
 ```bash
-python -m compileall scmetaintel geodh benchmarks scripts tests
-python -m unittest discover -s tests -p 'test_*.py' -v
+python -m compileall scmetaintel geodh benchmarks scripts studies tests
+python -m pytest tests -v
 ```
 
 For contribution expectations, see `CONTRIBUTING.md`.

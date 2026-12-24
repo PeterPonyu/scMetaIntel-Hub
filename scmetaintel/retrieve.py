@@ -36,22 +36,19 @@ def reciprocal_rank_fusion(ranked_lists: List[List[str]], k: int = 60) -> List[T
 
 
 def _bm25_tokenize(text: str) -> List[str]:
-    """Lowercase alphanumeric tokenization shared by indexing and querying."""
+    """Lowercase alphanumeric tokens, for documents and queries alike."""
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
 def _doc_text(doc: Dict) -> str:
-    """The text field used for sparse scoring, with the project's fallbacks."""
+    """The text of a document that is scored: document_text, search_text or title."""
     return doc.get("document_text", doc.get("search_text", doc.get("title", "")))
 
 
 def build_bm25(doc_texts: List[str]):
-    """Build a real BM25Okapi index (IDF + document-length normalization).
+    """Build a BM25Okapi index over the given texts (comparison: studies/bm25_retrieval.py).
 
-    This replaces the previous unweighted token-frequency overlap, which had no
-    IDF or length normalization and is ~10x weaker on a real qrels benchmark
-    (studies/bm25_retrieval.py). ``rank_bm25`` is imported lazily so the module
-    still imports when the optional dependency is absent.
+    ``rank_bm25`` is imported here, so the module also imports without it.
     """
     from rank_bm25 import BM25Okapi
 
